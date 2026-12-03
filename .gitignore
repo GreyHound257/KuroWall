@@ -1,0 +1,63 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+out/
+coverage/
+.next/
+.expo/
+.turbo/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.mobileprovision
+docker-compose.override.yml
+
+# Android / Mobile / Native builds
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks
+.gradle/
+apps/agent-android/.gradle/
+apps/agent-android/local.properties
+apps/agent-android/**/build/
+
+# Windows C# / .NET builds
+apps/agent-windows/**/bin/
+apps/agent-windows/**/obj/
+apps/agent-windows/**/*.exe
+apps/agent-windows/**/*.msi
+apps/agent-windows/**/*.pdb
+.vs/
+*.user
+*.suo
+
+# Go binaries (KuroDNS)
+apps/dns-engine/bin/
+apps/dns-engine/dns-engine
+apps/dns-engine/kurodns
+apps/dns-engine/*.exe
+
+# IDE & OS files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

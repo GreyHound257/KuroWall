@@ -1,0 +1,22 @@
+{
+  "name": "kurowall",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KuroWall — Multi-tenant parental control & workgroup firewall/MDM platform",
+  "workspaces": [
+    "apps/api",
+    "apps/web-dashboard",
+    "apps/admin-mobile",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=packages/shared run build",
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:web": "npm --workspace=apps/web-dashboard run dev",
+    "dev:mobile": "npm --workspace=apps/admin-mobile run start"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}
