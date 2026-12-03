@@ -4,13 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "next build",
+    "build": "npm --prefix ../.. run build:shared && next build",
     "start": "next start -p 3000"
   },
   "dependencies": {
-    "@kurowall/shared": "*"
+    "@kurowall/shared": "*",
+    "@neondatabase/serverless": "^1.0.2",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "typescript": "^5.7.0"
   }
 }

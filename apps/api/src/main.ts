@@ -1,18 +1,36 @@
-import http from 'node:http';
+import { Redis } from 'ioredis';
+import { buildKuroWallServer } from './server.ts';
+import { PostgresStore } from './storage/postgres-store.ts';
+import { RedisDnsCachePublisher } from './storage/redis-cache.ts';
+import { InMemoryStore, NoopDnsCachePublisher } from './storage/store.ts';
 
-const port = Number(process.env.PORT ?? 4000);
+async function start(): Promise<void> {
+  const port = Number(process.env.PORT ?? 4000);
+  const redisUrl = process.env.REDIS_URL;
+  const databaseUrl = process.env.DATABASE_URL;
 
-const server = http.createServer((req, res) => {
-  if (req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok', service: 'kurowall-core' }));
-    return;
+  const store = databaseUrl ? new PostgresStore(databaseUrl) : new InMemoryStore();
+  if (!databaseUrl) {
+    console.warn('DATABASE_URL not set; running KuroWall Core with InMemoryStore.');
   }
 
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ message: 'KuroWall Core Control Plane API (scaffold)' }));
-});
+  const dnsPublisher = redisUrl
+    ? new RedisDnsCachePublisher(new Redis(redisUrl))
+    : new NoopDnsCachePublisher();
 
-server.listen(port, () => {
-  console.log(`KuroWall Core API listening on port ${port}`);
+  const { app } = buildKuroWallServer({
+    jwtSecret: process.env.JWT_SECRET,
+    signingPrivateKeyPem: process.env.POLICY_SIGNING_PRIVATE_KEY,
+    signingPublicKeyPem: process.env.POLICY_SIGNING_PUBLIC_KEY,
+    store,
+    dnsPublisher,
+  });
+
+  await app.listen({ port, host: '0.0.0.0' });
+  console.log(`KuroWall Core API listening on 0.0.0.0:${port}`);
+}
+
+start().catch((err) => {
+  console.error('Failed to start KuroWall Core API:', err);
+  process.exit(1);
 });

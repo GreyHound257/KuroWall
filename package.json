@@ -13,7 +13,8 @@
     "build:shared": "npm --workspace=packages/shared run build",
     "dev:api": "npm --workspace=apps/api run dev",
     "dev:web": "npm --workspace=apps/web-dashboard run dev",
-    "dev:mobile": "npm --workspace=apps/admin-mobile run start"
+    "dev:mobile": "npm --workspace=apps/admin-mobile run start",
+    "db:migrate": "npm --workspace=apps/api run db:migrate"
   },
   "engines": {
     "node": ">=22.0.0",

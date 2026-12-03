@@ -54,6 +54,7 @@ CREATE TABLE devices (
   enrollment_tier TEXT NOT NULL CHECK (enrollment_tier IN ('standard', 'strict_mdm', 'dns_only')),
   offline_unlock_secret_enc TEXT NOT NULL,
   device_token_hash TEXT NOT NULL,
+  bundle_version INTEGER NOT NULL DEFAULT 0,
   telemetry_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   last_seen_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -101,6 +102,7 @@ CREATE TABLE unlock_requests (
   reason TEXT,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'denied', 'expired')),
   granted_minutes INTEGER,
+  expires_at TIMESTAMPTZ,
   resolved_by UUID REFERENCES accounts(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   resolved_at TIMESTAMPTZ
@@ -114,3 +116,28 @@ CREATE TABLE audit_logs (
   details_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE family_invites (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  member_id UUID REFERENCES members(id) ON DELETE SET NULL,
+  token_hash TEXT UNIQUE NOT NULL,
+  enrollment_tier TEXT NOT NULL DEFAULT 'standard' CHECK (enrollment_tier IN ('standard', 'strict_mdm')),
+  expires_at TIMESTAMPTZ NOT NULL,
+  redeemed_at TIMESTAMPTZ,
+  created_by UUID REFERENCES accounts(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE quota_usage_daily (
+  member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  usage_date DATE NOT NULL,
+  target TEXT NOT NULL,
+  used_minutes INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (member_id, usage_date, target)
+);
+
+CREATE INDEX idx_devices_group ON devices(group_id);
+CREATE INDEX idx_policy_rules_group ON policy_rules(group_id);
+CREATE INDEX idx_routers_ipv4 ON routers(bound_ipv4);
