@@ -1,10 +1,11 @@
 import { neon } from '@neondatabase/serverless';
 import { NextResponse } from 'next/server';
+import { resolveDatabaseUrl } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = resolveDatabaseUrl();
   if (!databaseUrl) {
     return NextResponse.json({
       status: 'ok',

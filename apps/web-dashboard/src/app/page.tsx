@@ -1,10 +1,11 @@
 import { POLICY_LAYER_PRECEDENCE } from '@kurowall/shared';
 import { neon } from '@neondatabase/serverless';
+import { resolveDatabaseUrl } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 async function checkDatabaseStatus(): Promise<'connected' | 'not_configured' | 'error'> {
-  const url = process.env.DATABASE_URL;
+  const url = resolveDatabaseUrl();
   if (!url) return 'not_configured';
   try {
     const sql = neon(url);

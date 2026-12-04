@@ -2,13 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
+import { resolveDatabaseUrl } from './db-env.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function runMigration(): Promise<void> {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = resolveDatabaseUrl();
   if (!databaseUrl) {
-    console.error('DATABASE_URL is not set. Add your Neon or Postgres URL to .env first.');
+    console.error(
+      'No database URL found (checked DATABASE_URL, DATABASE_POSTGRES_URL, DATABASE_URL_UNPOOLED).',
+    );
     process.exit(1);
   }
 

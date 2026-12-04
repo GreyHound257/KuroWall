@@ -1,5 +1,6 @@
 import { Redis } from 'ioredis';
 import { buildKuroWallServer } from './server.ts';
+import { resolveDatabaseUrl } from './storage/db-env.ts';
 import { PostgresStore } from './storage/postgres-store.ts';
 import { RedisDnsCachePublisher } from './storage/redis-cache.ts';
 import { InMemoryStore, NoopDnsCachePublisher } from './storage/store.ts';
@@ -7,7 +8,7 @@ import { InMemoryStore, NoopDnsCachePublisher } from './storage/store.ts';
 async function start(): Promise<void> {
   const port = Number(process.env.PORT ?? 4000);
   const redisUrl = process.env.REDIS_URL;
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = resolveDatabaseUrl();
 
   const store = databaseUrl ? new PostgresStore(databaseUrl) : new InMemoryStore();
   if (!databaseUrl) {
