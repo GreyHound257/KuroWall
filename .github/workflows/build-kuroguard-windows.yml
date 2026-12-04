@@ -1,0 +1,37 @@
+name: Build KuroGuard Windows Agent
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/agent-windows/**'
+      - '.github/workflows/build-kuroguard-windows.yml'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/agent-windows
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore & Test KuroGuard.Core
+        run: dotnet test KuroGuard.sln --configuration Release
+
+      - name: Publish kuroguard.exe (Tray) and KuroGuard.Service
+        run: |
+          dotnet publish src/KuroGuard.Tray/KuroGuard.Tray.csproj -c Release -r win-x64 --self-contained false -o artifacts/tray
+          dotnet publish src/KuroGuard.Service/KuroGuard.Service.csproj -c Release -r win-x64 --self-contained false -o artifacts/service
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KuroGuard-windows
+          path: apps/agent-windows/artifacts/
