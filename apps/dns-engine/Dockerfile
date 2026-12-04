@@ -1,7 +1,8 @@
 FROM golang:1.22-alpine AS builder
 WORKDIR /app
-COPY go.mod ./
+COPY go.mod go.sum ./
 COPY cmd ./cmd
+COPY internal ./internal
 RUN go build -o /dns-engine ./cmd/dns-engine
 
 FROM alpine:3.20

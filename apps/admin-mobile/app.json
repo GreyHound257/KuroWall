@@ -4,8 +4,13 @@
     "slug": "kurowall-admin",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "android": {
-      "package": "com.kurowall.admin"
+      "package": "com.kurowall.admin",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#090B10"
+      }
     }
   }
 }

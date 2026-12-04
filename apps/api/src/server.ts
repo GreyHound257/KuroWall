@@ -1053,6 +1053,64 @@ export function buildKuroWallServer(options: KuroWallCoreOptions = {}): {
     });
   });
 
+  app.get('/groups/:groupId/apple-dns-profile', async (req, reply) => {
+    const auth = await requireAccountAuth(req, reply);
+    if (!auth) return;
+    const { groupId } = req.params as { groupId: string };
+    const group = await requireGroupAccess(auth.account, groupId, reply);
+    if (!group) return;
+
+    const dnsHost = process.env.DNS_DOMAIN ?? 'dns.kurowall.local';
+    const dohUrl = `https://${dnsHost}/dns-query/${group.dohToken}`;
+    const safeGroupName = group.name.replace(/[<>&"']/g, '');
+
+    const mobileconfig = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>DNSSettings</key>
+      <dict>
+        <key>DNSProtocol</key>
+        <string>HTTPS</string>
+        <key>ServerURL</key>
+        <string>${dohUrl}</string>
+      </dict>
+      <key>PayloadDisplayName</key>
+      <string>KuroWall DNS (${safeGroupName})</string>
+      <key>PayloadIdentifier</key>
+      <string>com.kurowall.dns.${group.id}</string>
+      <key>PayloadType</key>
+      <string>com.apple.dnsSettings.managed</string>
+      <key>PayloadUUID</key>
+      <string>${crypto.randomUUID()}</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key>
+  <string>KuroWall Encrypted DNS — ${safeGroupName}</string>
+  <key>PayloadIdentifier</key>
+  <string>com.kurowall.profile.${group.id}</string>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>${crypto.randomUUID()}</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
+`;
+    reply.header('Content-Type', 'application/x-apple-aspen-config');
+    reply.header(
+      'Content-Disposition',
+      `attachment; filename="kurowall-${group.id}.mobileconfig"`,
+    );
+    return reply.send(mobileconfig);
+  });
+
   app.post('/groups/:groupId/routers/:routerId/heartbeat', async (req, reply) => {
     const auth = await requireAccountAuth(req, reply);
     if (!auth) return;

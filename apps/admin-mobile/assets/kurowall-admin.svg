@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#1E223A"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </radialGradient>
+    <linearGradient id="indigoRim" x1="108" y1="72" x2="404" y2="444" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="236" y1="160" x2="344" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGlow)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" stroke="#2D334D" stroke-width="4"/>
+
+  <!-- Shield / Fortress Wall -->
+  <path
+    d="M256 76L398 128V248C398 340 335 406 256 438C177 406 114 340 114 248V128L256 76Z"
+    fill="#111524"
+    stroke="url(#indigoRim)"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+
+  <!-- KuroWall Geometric K (Amber/Gold Arms for Admin Control) -->
+  <rect x="176" y="162" width="42" height="190" rx="12" fill="#F8FAFC"/>
+  <path
+    d="M236 242L314 162H342V188L264 257L342 326V352H314L236 272V242Z"
+    fill="url(#amberGrad)"
+    stroke="url(#amberGrad)"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Admin Key Corner Badge -->
+  <circle cx="388" cy="126" r="52" fill="#090B10"/>
+  <circle cx="388" cy="126" r="42" fill="#F59E0B"/>
+  <!-- Key Icon inside Badge -->
+  <circle cx="378" cy="126" r="11" fill="none" stroke="#090B10" stroke-width="6"/>
+  <path d="M389 126H412M404 126V136M412 126V134" stroke="#090B10" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -285,6 +285,16 @@ test('Full KuroWall Core RBAC, 2FA asymmetry, enrollment, shared quotas, and CGN
   });
   assert.equal(hb2.json().cgnatCollisionWarning, true);
 
+  // 10. Apple .mobileconfig DoH profile generation (v1 iOS/macOS DNS-only support)
+  const appleProfileRes = await app.inject({
+    method: 'GET',
+    url: `/groups/${groupId}/apple-dns-profile`,
+    headers: { authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(appleProfileRes.statusCode, 200);
+  assert.ok(appleProfileRes.body.includes('com.apple.dnsSettings.managed'));
+  assert.ok(appleProfileRes.body.includes(groupRes.json().group.dohToken));
+
   const auditRes = await app.inject({
     method: 'GET',
     url: '/superdev/audit-logs',

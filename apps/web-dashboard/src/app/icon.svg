@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#1D2442"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </radialGradient>
+    <linearGradient id="indigoGrad" x1="108" y1="72" x2="404" y2="444" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="kGrad" x1="176" y1="158" x2="346" y2="354" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#C7D2FE"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGlow)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" stroke="#252E4A" stroke-width="4"/>
+
+  <!-- Shield / Fortress Wall -->
+  <path
+    d="M256 72L402 126V248C402 342 337 410 256 442C175 410 110 342 110 248V126L256 72Z"
+    fill="#111626"
+    stroke="url(#indigoGrad)"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M256 96L380 142V246C380 326 325 386 256 415C187 386 132 326 132 246V142L256 96Z"
+    stroke="#252E4D"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- KuroWall Geometric K Monogram -->
+  <rect x="176" y="160" width="42" height="192" rx="12" fill="url(#kGrad)"/>
+  <path
+    d="M236 240L316 160H344V186L264 256L344 326V352H316L236 272V240Z"
+    fill="url(#indigoGrad)"
+    stroke="url(#indigoGrad)"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Cloud Node Accent -->
+  <circle cx="256" cy="116" r="10" fill="#818CF8"/>
+</svg>
