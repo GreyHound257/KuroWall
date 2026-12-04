@@ -540,6 +540,40 @@ export function buildKuroWallServer(options: KuroWallCoreOptions = {}): {
   });
 
   // --- Groups, Modes, Templates, Members, Rules, Invites ---
+  app.get('/groups', async (req, reply) => {
+    const auth = await requireAccountAuth(req, reply);
+    if (!auth) return;
+    const groups = await store.listGroupsForAccount(auth.account.id, auth.account.role);
+    return { groups };
+  });
+
+  app.get('/groups/:groupId', async (req, reply) => {
+    const auth = await requireAccountAuth(req, reply);
+    if (!auth) return;
+    const { groupId } = req.params as { groupId: string };
+    const group = await requireGroupAccess(auth.account, groupId, reply);
+    if (!group) return;
+
+    const [templates, members, devices, routers, rules, unlockRequests] = await Promise.all([
+      store.listTemplatesByGroup(group.id),
+      store.listMembersByGroup(group.id),
+      store.listDevicesByGroup(group.id),
+      store.listRoutersByGroup(group.id),
+      store.listPolicyRulesByGroup(group.id),
+      store.listUnlockRequestsByGroup(group.id),
+    ]);
+
+    return {
+      group,
+      templates,
+      members,
+      devices: devices.map(({ deviceTokenHash: _t, offlineUnlockSecretHex: _s, ...safe }) => safe),
+      routers,
+      rules,
+      unlockRequests,
+    };
+  });
+
   app.post('/groups', async (req, reply) => {
     const auth = await requireAccountAuth(req, reply);
     if (!auth) return;

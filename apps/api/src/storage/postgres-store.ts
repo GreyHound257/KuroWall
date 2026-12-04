@@ -313,6 +313,20 @@ export class PostgresStore implements KuroWallStore {
     };
   }
 
+  async listTemplatesByGroup(groupId: string): Promise<TemplateRecord[]> {
+    const res = await this.pool.query(
+      `SELECT * FROM templates WHERE group_id = $1 ORDER BY created_at ASC`,
+      [groupId],
+    );
+    return res.rows.map((row) => ({
+      id: row.id,
+      groupId: row.group_id,
+      name: row.name,
+      rules: Array.isArray(row.rules_json) ? row.rules_json : [],
+      createdAtIso: toIso(row.created_at) ?? new Date().toISOString(),
+    }));
+  }
+
   async createMember(member: MemberRecord): Promise<MemberRecord> {
     const res = await this.pool.query(
       `INSERT INTO members (id, group_id, display_name, template_id, shared_quotas_json, created_at)
@@ -350,6 +364,21 @@ export class PostgresStore implements KuroWallStore {
       sharedQuotasMinutes: row.shared_quotas_json ?? {},
       createdAtIso: toIso(row.created_at) ?? new Date().toISOString(),
     };
+  }
+
+  async listMembersByGroup(groupId: string): Promise<MemberRecord[]> {
+    const res = await this.pool.query(
+      `SELECT * FROM members WHERE group_id = $1 ORDER BY created_at ASC`,
+      [groupId],
+    );
+    return res.rows.map((row) => ({
+      id: row.id,
+      groupId: row.group_id,
+      displayName: row.display_name,
+      templateId: row.template_id ?? null,
+      sharedQuotasMinutes: row.shared_quotas_json ?? {},
+      createdAtIso: toIso(row.created_at) ?? new Date().toISOString(),
+    }));
   }
 
   async listKuroPacks(): Promise<KuroPackRecord[]> {
@@ -582,6 +611,14 @@ export class PostgresStore implements KuroWallStore {
   async getUnlockRequest(id: string): Promise<UnlockRequestRecord | undefined> {
     const res = await this.pool.query(`SELECT * FROM unlock_requests WHERE id = $1`, [id]);
     return res.rows[0] ? mapUnlockRequest(res.rows[0]) : undefined;
+  }
+
+  async listUnlockRequestsByGroup(groupId: string): Promise<UnlockRequestRecord[]> {
+    const res = await this.pool.query(
+      `SELECT * FROM unlock_requests WHERE group_id = $1 ORDER BY created_at DESC`,
+      [groupId],
+    );
+    return res.rows.map(mapUnlockRequest);
   }
 
   async listActiveUnlockGrantsForDevice(

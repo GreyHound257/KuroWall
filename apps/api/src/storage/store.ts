@@ -149,9 +149,11 @@ export interface KuroWallStore {
 
   createTemplate(template: TemplateRecord): Promise<TemplateRecord>;
   getTemplate(id: string): Promise<TemplateRecord | undefined>;
+  listTemplatesByGroup(groupId: string): Promise<TemplateRecord[]>;
 
   createMember(member: MemberRecord): Promise<MemberRecord>;
   getMember(id: string): Promise<MemberRecord | undefined>;
+  listMembersByGroup(groupId: string): Promise<MemberRecord[]>;
 
   listKuroPacks(): Promise<KuroPackRecord[]>;
   getKuroPacksMap(): Promise<Record<string, KuroPackRecord>>;
@@ -179,6 +181,7 @@ export interface KuroWallStore {
 
   createUnlockRequest(req: UnlockRequestRecord): Promise<UnlockRequestRecord>;
   getUnlockRequest(id: string): Promise<UnlockRequestRecord | undefined>;
+  listUnlockRequestsByGroup(groupId: string): Promise<UnlockRequestRecord[]>;
   listActiveUnlockGrantsForDevice(deviceId: string, now?: Date): Promise<ActiveUnlockGrant[]>;
   resolveUnlockRequest(req: UnlockRequestRecord): Promise<void>;
 
@@ -324,6 +327,10 @@ export class InMemoryStore implements KuroWallStore {
     return this.templates.get(id);
   }
 
+  async listTemplatesByGroup(groupId: string): Promise<TemplateRecord[]> {
+    return [...this.templates.values()].filter((t) => t.groupId === groupId);
+  }
+
   async createMember(member: MemberRecord): Promise<MemberRecord> {
     this.members.set(member.id, member);
     return member;
@@ -331,6 +338,10 @@ export class InMemoryStore implements KuroWallStore {
 
   async getMember(id: string): Promise<MemberRecord | undefined> {
     return this.members.get(id);
+  }
+
+  async listMembersByGroup(groupId: string): Promise<MemberRecord[]> {
+    return [...this.members.values()].filter((m) => m.groupId === groupId);
   }
 
   async listKuroPacks(): Promise<KuroPackRecord[]> {
@@ -456,6 +467,10 @@ export class InMemoryStore implements KuroWallStore {
 
   async getUnlockRequest(id: string): Promise<UnlockRequestRecord | undefined> {
     return this.unlockRequests.get(id);
+  }
+
+  async listUnlockRequestsByGroup(groupId: string): Promise<UnlockRequestRecord[]> {
+    return [...this.unlockRequests.values()].filter((u) => u.groupId === groupId);
   }
 
   async listActiveUnlockGrantsForDevice(
